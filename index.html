@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de" data-book="corpus-delicti">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Drei Lektüren · Deutsch-Abitur</title>
+  <meta name="description" content="Ausführliche Zusammenfassungen und Analysen für das Deutsch-Abitur: Corpus Delicti (Juli Zeh), Woyzeck (Georg Büchner) und Der Trafikant (Robert Seethaler)." />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f3ecdd" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='3' y='6' width='4' height='14' rx='1' fill='%232f6d74'/><rect x='10' y='3' width='4' height='17' rx='1' fill='%238c2f26'/><rect x='17' y='8' width='4' height='12' rx='1' fill='%23a9722e'/></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#lese">Zum Inhalt springen</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#corpus-delicti" aria-label="Drei Lektüren – Startseite">
+        <span class="brand__mark" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        <span class="brand__text">
+          <strong>Drei Lektüren</strong>
+          <small>Deutsch&#8209;Abitur</small>
+        </span>
+      </a>
+
+      <nav class="tabs" aria-label="Lektüre wählen">
+        <button class="tab" type="button" data-goto="corpus-delicti">
+          <span class="tab__title">Corpus Delicti</span>
+          <span class="tab__author">Juli Zeh</span>
+        </button>
+        <button class="tab" type="button" data-goto="woyzeck">
+          <span class="tab__title">Woyzeck</span>
+          <span class="tab__author">Georg Büchner</span>
+        </button>
+        <button class="tab" type="button" data-goto="der-trafikant">
+          <span class="tab__title">Der Trafikant</span>
+          <span class="tab__author">Robert Seethaler</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="lese" class="page">
+    <noscript>
+      <p style="background:#fbf7ee;border:1px solid #d4c5a6;border-radius:12px;padding:16px 18px;color:#5c5346;">
+        Diese Seite lädt die Zusammenfassungen per JavaScript. Bitte aktiviere JavaScript im Browser,
+        um Corpus Delicti, Woyzeck und Der Trafikant zu lesen.
+      </p>
+    </noscript>
+    <article class="book">
+      <div class="book__layout">
+        <aside class="toc" aria-label="Inhaltsverzeichnis">
+          <button class="toc__toggle" type="button" aria-expanded="false" aria-controls="toc-list">
+            <span>Inhalt</span>
+            <svg class="toc__chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <nav id="toc-list" class="toc__panel" aria-label="Abschnitte"></nav>
+        </aside>
+
+        <div class="reader">
+          <div id="content" class="content" aria-live="polite" aria-busy="true">
+            <p class="loading">Lädt …</p>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <button class="to-top" type="button" aria-label="Nach oben" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <footer class="foot">
+    <div class="foot__inner">
+      <p class="foot__nav">
+        <span class="foot__label">Weiter zur nächsten Lektüre</span>
+        <button class="foot__next" type="button" data-goto=""></button>
+      </p>
+      <p class="foot__note">Zusammenfassungen fürs Deutsch&#8209;Abitur · zum Wiederholen, nicht als Ersatz für die Lektüre.</p>
+    </div>
+  </footer>
+
+  <script src="vendor/marked.min.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

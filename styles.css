@@ -1,0 +1,539 @@
+/* =========================================================
+   Drei Lektüren — warm/paper reading companion
+   Mobile-first. Per-book accent set via [data-book] on <html>.
+   ========================================================= */
+
+:root {
+  /* Paper + ink (constant across the whole site) */
+  --paper:        #f3ecdd;
+  --paper-2:      #efe5d2;
+  --surface:      #fbf7ee;
+  --ink:          #2a2520;
+  --ink-soft:     #5c5346;
+  --ink-faint:    #8a7c68;
+  --line:         #e3d8c1;
+  --line-strong:  #d4c5a6;
+
+  /* Default accent (overridden per book below) */
+  --accent:       #2f6d74;
+  --accent-ink:   #245a60;
+  --accent-tint:  rgba(47, 109, 116, 0.10);
+
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans:  ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --topbar-h: 128px;
+  --measure: 68ch;
+  --radius: 12px;
+}
+
+[data-book="corpus-delicti"] { --accent:#2f6d74; --accent-ink:#235a60; --accent-tint:rgba(47,109,116,0.10); }
+[data-book="woyzeck"]        { --accent:#8c2f26; --accent-ink:#7a281f; --accent-tint:rgba(140,47,38,0.10); }
+[data-book="der-trafikant"]  { --accent:#a9722e; --accent-ink:#7d521d; --accent-tint:rgba(169,114,46,0.12); }
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.72;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  /* faint paper grain via layered radial gradients */
+  background-image:
+    radial-gradient(rgba(120, 96, 54, 0.035) 1px, transparent 1px),
+    radial-gradient(rgba(120, 96, 54, 0.028) 1px, transparent 1px);
+  background-size: 22px 22px, 34px 34px;
+  background-position: 0 0, 11px 17px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 16px;
+  border-radius: 0 0 8px 0;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  z-index: 100;
+}
+.skip-link:focus { left: 0; }
+
+/* ---------------------------------------------------------
+   Topbar + book tabs
+   --------------------------------------------------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--paper-2) 88%, transparent);
+  backdrop-filter: saturate(1.1) blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 16px 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.brand__mark { display: inline-flex; gap: 3px; align-items: flex-end; }
+.brand__mark i {
+  display: block;
+  width: 5px;
+  height: 19px;
+  border-radius: 2px;
+  background: #2f6d74;
+}
+.brand__mark i:nth-child(2) { height: 24px; background: #8c2f26; }
+.brand__mark i:nth-child(3) { height: 16px; background: #a9722e; }
+.brand__text { display: flex; flex-direction: column; line-height: 1.05; }
+.brand__text strong { font-weight: 600; font-size: 1.16rem; letter-spacing: 0.2px; }
+.brand__text small {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 12px;
+}
+.tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  padding: 9px 8px 12px;
+  border-bottom: 2.5px solid transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-serif);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: 7px 7px 0 0;
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.tab__title { font-size: 1rem; font-weight: 600; line-height: 1.12; }
+.tab__author {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.tab:hover { background: var(--accent-tint); color: var(--ink); }
+.tab[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+.tab[aria-current="page"] .tab__author { color: var(--accent-ink); }
+
+/* ---------------------------------------------------------
+   Page + layout
+   --------------------------------------------------------- */
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 22px 16px 40px;
+}
+.book__layout { display: block; }
+
+/* ---------------------------------------------------------
+   Table of contents
+   --------------------------------------------------------- */
+.toc { margin-bottom: 18px; }
+.toc__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 12px 15px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.toc__chev { transition: transform 0.22s ease; color: var(--accent); }
+.toc__toggle[aria-expanded="true"] .toc__chev { transform: rotate(180deg); }
+
+.toc__panel {
+  display: none;
+  margin-top: 6px;
+  padding: 6px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.toc__panel.is-open { display: block; }
+
+.toc__link {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 7px;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.toc__link:hover { background: var(--accent-tint); color: var(--ink); }
+.toc__num {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+  min-width: 1.4em;
+  font-weight: 600;
+}
+.toc__link.is-active { color: var(--ink); background: var(--accent-tint); }
+.toc__link.is-active .toc__num { color: var(--accent); }
+
+/* ---------------------------------------------------------
+   Reader / rendered markdown
+   --------------------------------------------------------- */
+.reader { min-width: 0; }
+.content {
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+.content.is-entering { opacity: 0; transform: translateY(8px); }
+.content {
+  transition: opacity 0.34s ease, transform 0.34s ease;
+}
+
+.loading { color: var(--ink-faint); font-style: italic; }
+
+/* Title block (first h1 + the subtitle h3 right after it) */
+.content h1 {
+  font-weight: 600;
+  font-size: clamp(1.9rem, 6.2vw, 2.7rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 4px 0 0;
+  padding-bottom: 16px;
+  position: relative;
+}
+.content h1 em { font-style: italic; }
+.content h1::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  margin-top: 16px;
+}
+.content > h1 + h3 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--ink-soft);
+  margin: 14px 0 30px;
+}
+
+/* eyebrow injected before the title (genre · year) */
+.book-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.book-eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* Section headings */
+.content h2 {
+  font-weight: 600;
+  font-size: clamp(1.34rem, 4.4vw, 1.62rem);
+  line-height: 1.18;
+  margin: 46px 0 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: calc(var(--topbar-h) + 14px);
+  position: relative;
+}
+.content h2::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 42px;
+  height: 3px;
+  background: var(--accent);
+}
+
+.content h3 {
+  font-weight: 600;
+  font-size: 1.14rem;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 28px 0 6px;
+  scroll-margin-top: calc(var(--topbar-h) + 14px);
+}
+
+.content p { margin: 0 0 1.05em; }
+.content strong { font-weight: 700; color: #221e19; }
+.content em { font-style: italic; }
+
+.content a {
+  color: var(--accent-ink);
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.content a:hover { text-decoration-color: var(--accent); }
+
+/* Lists */
+.content ul { list-style: none; margin: 0 0 1.2em; padding: 0; }
+.content li {
+  position: relative;
+  padding-left: 1.4em;
+  margin: 0 0 0.55em;
+}
+.content li::before {
+  content: "";
+  position: absolute;
+  left: 0.1em;
+  top: 0.72em;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+.content li strong:first-child { color: var(--accent-ink); }
+
+/* Blockquote (e.g. the DNA-twist box) */
+.content blockquote {
+  margin: 1.4em 0;
+  padding: 16px 20px;
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 1.05rem;
+}
+.content blockquote p:last-child { margin-bottom: 0; }
+.content blockquote strong { color: var(--accent-ink); }
+
+/* "Wichtige Zitate" — quote list gets a literary treatment */
+.content h2.is-quotes + ul li {
+  padding: 12px 14px 12px 18px;
+  margin-bottom: 10px;
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  border-left: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 0 8px 8px 0;
+}
+.content h2.is-quotes + ul li::before { display: none; }
+
+/* "Auf einen Blick (Lernzettel)" — highlighted review card */
+.content h2.is-lernzettel {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 48px;
+}
+.content h2.is-lernzettel::before { position: static; display: inline-block; margin-right: 10px; vertical-align: middle; }
+.content h2.is-lernzettel + ul {
+  background: var(--accent-tint);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+  border-radius: var(--radius);
+  padding: 20px 20px 20px 22px;
+}
+.content h2.is-lernzettel + ul li { margin-bottom: 0.7em; }
+.content h2.is-lernzettel + ul li:last-child { margin-bottom: 0; }
+
+/* ---------------------------------------------------------
+   Back-to-top
+   --------------------------------------------------------- */
+.to-top {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line-strong));
+  background: var(--surface);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(60, 44, 20, 0.16);
+  z-index: 40;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.to-top[hidden] { opacity: 0; pointer-events: none; transform: translateY(8px); display: grid; }
+.to-top:hover { transform: translateY(-2px); }
+
+/* ---------------------------------------------------------
+   Footer
+   --------------------------------------------------------- */
+.foot {
+  border-top: 1px solid var(--line);
+  background: var(--paper-2);
+  margin-top: 20px;
+}
+.foot__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 26px 16px 40px;
+}
+.foot__nav { margin: 0 0 14px; display: flex; flex-direction: column; gap: 8px; }
+.foot__label {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.foot__next {
+  align-self: flex-start;
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 18px;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.foot__next:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.foot__next::after { content: "  →"; }
+.foot__note { margin: 0; color: var(--ink-faint); font-size: 0.92rem; font-style: italic; }
+
+/* ---------------------------------------------------------
+   Focus + reduced motion
+   --------------------------------------------------------- */
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+  .content.is-entering { opacity: 1; transform: none; }
+}
+
+/* ---------------------------------------------------------
+   Desktop enhancement
+   --------------------------------------------------------- */
+@media (min-width: 720px) {
+  :root { --topbar-h: 80px; }
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    gap: 24px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-top: 0;
+    align-self: stretch;
+    align-items: stretch;
+  }
+  .tab {
+    border-bottom: 0;
+    border-radius: 9px;
+    padding: 8px 14px;
+    justify-content: center;
+  }
+  .tab[aria-current="page"] { background: var(--accent-tint); }
+  .tab[aria-current="page"] .tab__title { color: var(--accent-ink); }
+  .page { padding: 30px 24px 48px; }
+}
+
+@media (min-width: 960px) {
+  .book__layout {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .content { margin: 0; }
+
+  .toc {
+    position: sticky;
+    top: calc(var(--topbar-h) + 18px);
+    margin-bottom: 0;
+    max-height: calc(100vh - var(--topbar-h) - 40px);
+    overflow-y: auto;
+  }
+  .toc__toggle { display: none; }
+  .toc__panel {
+    display: block;
+    margin-top: 0;
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  .toc__panel::before {
+    content: "Inhalt";
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 600;
+    padding: 0 10px 8px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 6px;
+  }
+  .foot__inner { padding: 30px 24px 48px; }
+  .foot__nav { flex-direction: row; align-items: center; gap: 16px; }
+}
+
+@media (min-width: 1180px) {
+  .content { font-size: 1.12rem; }
+}
